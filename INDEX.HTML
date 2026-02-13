@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín 💖💌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { 
+  box-sizing: border-box; 
+  font-family: "Segoe UI", sans-serif; 
+  text-align: center;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #3a0010, #120005);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+/* Fondo corazones */
+.hearts { 
+  position: fixed; 
+  inset: 0; 
+  pointer-events: none; 
+  overflow: hidden; 
+  z-index: 0; 
+}
+
+.heart { 
+  position: absolute; 
+  width: 16px; 
+  height: 16px; 
+  background: #7a0025; 
+  transform: rotate(45deg); 
+  animation: float linear infinite; 
+}
+.heart::before, .heart::after { 
+  content: ""; 
+  position: absolute; 
+  width: 16px; 
+  height: 16px; 
+  background: #7a0025; 
+  border-radius: 50%; 
+}
+.heart::before { left: -8px; }
+.heart::after { top: -8px; }
+
+@keyframes float { 
+  from { transform: translateY(100vh) rotate(45deg); } 
+  to { transform: translateY(-50px) rotate(45deg); } 
+}
+
+/* Páginas */
+.page { 
+  position: absolute; 
+  inset: 0; 
+  display: none; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.page.active { 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center;
+  justify-content: center;
+}
+
+.card { 
+  background: rgba(0,0,0,.4); 
+  border-radius: 20px; 
+  padding: 30px; 
+  box-shadow: 0 0 20px rgba(0,0,0,.5); 
+  text-align: justify;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Botones */
+.nav { margin-top: 20px; }
+button { 
+  padding: 10px 20px; 
+  margin: 5px; 
+  border: none; 
+  border-radius: 20px; 
+  background: #7a0025; 
+  color: #fff; 
+  cursor: pointer; 
+}
+button:hover { 
+  transform: translateY(-2px); 
+  box-shadow: 0 7px 0 #600020; 
+}
+button:active { 
+  transform: translateY(2px); 
+  box-shadow: 0 3px 0 #600020; 
+}
+
+/* Fecha */
+#dateInput { 
+  font-size: 28px; 
+  padding: 10px; 
+  text-align: center; 
+  letter-spacing: 4px; 
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 4px 0 #600020, 0 0 15px rgba(255,0,80,.5); 
+}
+.glow { animation: glow 2s infinite alternate; }
+@keyframes glow { 
+  from { box-shadow: 0 0 10px rgba(255,0,80,.4); } 
+  to { box-shadow: 0 0 20px rgba(255,0,80,.8); } 
+}
+
+/* Sí/No */
+#noBtn { position: relative; }
+
+/* Sobre */
+.envelope { width: 200px; height: 120px; margin: 0 auto; perspective: 800px; cursor: pointer; }
+.env-body { width: 100%; height: 100%; background: #a0003a; border-radius: 10px; position: relative; transform-style: preserve-3d; }
+.env-flap { position: absolute; width: 0; height: 0; border-left: 100px solid transparent; border-right: 100px solid transparent; border-bottom: 60px solid #ff3366; top: 0; left: 0; transform-origin: top; transition: transform 0.4s; }
+.envelope.open .env-flap { transform: rotateX(180deg); }
+.envelope.shake { animation: shake .4s; }
+@keyframes shake { 0%{transform:translateX(0);} 25%{transform:translateX(-5px);} 50%{transform:translateX(5px);} 75%{transform:translateX(-5px);} 100%{transform:translateX(0);} }
+
+/* Carta */
+.carta { display: none; margin-top: 20px; background: #fff; color: #000; padding: 20px; border-radius: 10px; text-align: justify; }
+
+/* Puzzle */
+#puzzle { display: grid; grid-template-columns: repeat(3,100px); gap: 2px; margin: 20px auto; }
+.piece { width: 100px; height: 100px; background-image: url('foto.JPEG'); background-size: 300px 300px; cursor: grab; }
+
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<!-- Página 1 -->
+<div class="page active" id="page1">
+  <div class="card">
+    <h2>Introduce nuestra fecha 💖💌</h2>
+    <p>Escribe <b>031120</b> para desbloquear</p>
+    <input id="dateInput" class="glow" type="text" maxlength="6" placeholder="DDMMYY">
+    <br><br>
+    <button onclick="checkDate()">Desbloquear</button>
+    <div class="nav">
+      <button disabled>Volver</button>
+      <button disabled>Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Página 2 -->
+<div class="page" id="page2">
+  <div class="card">
+    <h2>¿Quieres ser mi San Valentín? 💖💌</h2>
+    <div>
+      <button onclick="sayYes()">Sí</button>
+      <button id="noBtn">No</button>
+    </div>
+    <p id="yesMsg"></p>
+    <div class="nav">
+      <button onclick="go(1)">Volver</button>
+      <button onclick="go(3)">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Página 3 -->
+<div class="page" id="page3">
+  <div class="card">
+    <h2>Tienes una carta 💖💌</h2>
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+      <div class="env-flap"></div>
+      <div class="env-body"></div>
+    </div>
+    <div class="carta" id="carta">
+      <p>
+        Mi amor,<br><br>
+        Quería escribirte esto para recordarte lo importante que eres para mí y l
+        Has sido mis seis San Valentines, seis años llenos de recuerdos, de risas
+        momentos difíciles que hemos sabido superar juntos. Y si algo tengo claro
+        quiero que seas todos los que me quedan por vivir.<br><br>
+        Gracias por estar a mi lado, por apoyarme, por quererme incluso en mis pe
+        sean todavía mejores. Contigo he aprendido que el amor no es solo decir “t
+        detalles pequeños, en la paciencia, en el cuidado y en las ganas de const
+        No sé qué nos traerá la vida, pero sí sé que quiero vivirla contigo, cele
+        muchos más sueños y muchos más momentos que sean solo nuestros. Te quiero 
+        pueda seguir diciéndotelo durante toda mi vida. 💖💌
+      </p>
+
+      <!-- BOTÓN AÑADIDO -->
+      <button onclick="go(4)" style="margin-top:15px;">
+        Siguiente 💖
+      </button>
+    </div>
+    <div class="nav">
+      <button onclick="go(2)">Volver</button>
+      <button onclick="go(4)">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Página 4 -->
+<div class="page" id="page4">
+  <div class="card">
+    <h2>Completa el puzzle 💖💌</h2>
+    <div id="puzzle"></div>
+    <p id="puzzleMsg"></p>
+    <div class="nav">
+      <button onclick="go(3)">Volver</button>
+      <button disabled>Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Corazones fondo */
+const hearts = document.getElementById("hearts");
+for(let i=0;i<40;i++){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.style.left=Math.random()*100+"%";
+  h.style.animationDuration=(5+Math.random()*10)+"s";
+  h.style.opacity=Math.random();
+  hearts.appendChild(h);
+}
+
+/* Navegación */
+function go(n){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page"+n).classList.add("active");
+}
+
+/* Fecha */
+function checkDate(){
+  const v=document.getElementById("dateInput").value;
+  if(v==="031120"){ go(2); }
+  else alert("Esa no es nuestra fecha 💖💌");
+}
+
+/* No se escapa */
+const noBtn=document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", ()=>{
+  noBtn.style.left = (Math.random()*200-100)+"px";
+  noBtn.style.top = (Math.random()*100-50)+"px";
+});
+
+/* Sí */
+function sayYes(){
+  document.getElementById("yesMsg").textContent="Sabía que ibas a decir que sí 💖💌";
+  for(let i=0;i<20;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*100+"%";
+    h.style.animationDuration="3s";
+    hearts.appendChild(h);
+  }
+}
+
+/* Sobre */
+function openEnvelope(){
+  const env=document.getElementById("envelope");
+  env.classList.add("shake");
+  setTimeout(()=>{
+    env.classList.remove("shake");
+    env.classList.add("open");
+    document.getElementById("carta").style.display="block";
+  },400);
+}
+
+/* Puzzle */
+const puzzle = document.getElementById("puzzle");
+let order = [...Array(9).keys()];
+order.sort(() => Math.random() - 0.5);
+let dragIndex = null;
+
+function drawPuzzle() {
+  puzzle.innerHTML = "";
+  order.forEach((i, idx) => {
+    const d = document.createElement("div");
+    d.className = "piece";
+    d.draggable = true;
+    const x = i % 3, y = Math.floor(i / 3);
+    d.style.backgroundPosition = (-x*100)+"px "+(-y*100)+"px";
+    d.style.transition="all 0.2s ease";
+    d.addEventListener("dragstart", ()=>{ dragIndex = idx; });
+    d.addEventListener("dragover", (e)=>e.preventDefault());
+    d.addEventListener("drop", ()=>{
+      if(dragIndex!==null){
+        [order[dragIndex], order[idx]] = [order[idx], order[dragIndex]];
+        dragIndex=null;
+        drawPuzzle();
+        checkWin();
+      }
+    });
+    puzzle.appendChild(d);
+  });
+}
+
+function checkWin() {
+  if(order.every((v,i)=>v===i)){
+    const msg=document.getElementById("puzzleMsg");
+    msg.textContent="💖 Este es solo el principio de todos nuestros San Valentine 💖";
+  }
+}
+
+drawPuzzle();
+</script>
+</body>
+</html>
+
+
+
